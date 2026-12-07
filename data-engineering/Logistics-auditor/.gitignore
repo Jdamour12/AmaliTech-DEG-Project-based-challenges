@@ -1,0 +1,7 @@
+# Raw Olist dataset: download it from Kaggle, never commit it
+*.zip
+*.csv
+
+# Notebook / Python clutter
+.ipynb_checkpoints/
+__pycache__/
