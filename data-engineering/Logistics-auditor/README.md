@@ -1,3 +1,35 @@
+# Submission: The "Last Mile" Logistics Auditor
+
+## A. Executive Summary
+
+Veridi's delivery problem is **regional, not nationwide**: only 6.8% of delivered orders arrived late, but remote regions (North and Northeast) are late twice as often as the rest of the country (12.0% vs 6.1%), with Alagoas reaching 21.4%, almost 5× São Paulo (4.5%). Late deliveries clearly drive negative sentiment: on-time orders average **4.29★**, late orders **2.99★** and super-late orders (more than 5 days) **1.74★**, and 76% of super-late orders get a 1–2 star review. The CEO's suspicion about inaccurate estimates is correct, but in an unexpected way: we promise about 24 days and deliver in about 12, yet the safety buffer is uneven, roughly 20 days for far-North states but only about 9 days for the worst Northeast states. **Recommendation:** calibrate delivery estimates per region using actual delivery times, adding buffer in the Northeast and Rio de Janeiro and shortening over-padded promises elsewhere.
+
+## B. Project Links
+
+- **Notebook (Google Colab):** [Open in Colab](https://colab.research.google.com/drive/1gYkuS2exYbJl-BgGO7NvlL7HawvyNept?usp=sharing)
+- **Notebook files in this repo:** [`Logistics_Auditor.ipynb`](Logistics_Auditor.ipynb) · [HTML export](Logistics_Auditor.html)
+- **Dashboard (Data Studio / Looker Studio):** [Open the dashboard](https://datastudio.google.com/u/0/reporting/68213e64-6dc8-4d83-8567-34f2463ed31e/page/DjDFG)
+- **Presentation:** [Slides (PDF)](Logistics_Auditor_Presentation.pdf) · [Editable PowerPoint](Logistics_Auditor_Presentation.pptx)
+
+## C. Technical Explanation
+
+### Data cleaning
+
+- **Joins without duplication:** `orders` was joined to `customers` on `customer_id` and to `reviews` on `order_id`, both as **left joins** so that no order is lost. The reviews table contains 547 orders with more than one review (551 extra rows), so I kept only the **most recent review per order** before joining. Each merge uses `validate="one_to_one"`, and an `assert` confirms that the master table has exactly 99,441 rows, one per order.
+- **Undelivered orders:** an order counts as delivered only if `order_status == "delivered"` **and** it has a delivery date. The 2,971 other orders (canceled, unavailable, shipped, invoiced, etc., plus 8 "delivered" orders with no date) are flagged as **"Not Delivered"** and excluded from the delay analysis rather than deleted.
+- **Delay calculation:** `Days_Difference = estimated date − delivered date`, comparing **calendar days only** (`.dt.normalize()`). The estimate is always set at midnight, so comparing full timestamps would wrongly label about 1,300 same-day deliveries as late. Positive values mean early; **On Time** ≥ 0, **Late** −1 to −5, **Super Late** < −5.
+- **Categories (bonus):** products link to orders through `order_items` (one-to-many), so category analysis uses a **separate table** (one row per order and category) to keep the master table at one row per order. Categories were translated with `product_category_name_translation.csv`; the two untranslated categories keep their Portuguese name. Only categories with at least 500 orders are compared.
+
+### Dashboard data
+
+The notebook exports two small, clean files for the dashboard: one row per delivered order (`dashboard_orders.csv`) and one row per product category (`dashboard_categories.csv`). The dashboard first used Data Studio's CSV upload, but charts failed with a "System error" for viewers who were not signed in, so I loaded the same files into Google Sheets and switched every chart to the Sheets data sources, which made the dashboard publicly viewable.
+
+### Candidate's Choice: the "Promise Accuracy" audit
+
+I compared the **promised** delivery time (purchase → estimated date) with the **actual** delivery time (purchase → delivery) for each state. This tests the CEO's hypothesis directly: the estimated date is the promise customers judge us on. The analysis shows that estimates are padded by about 12 days on average, but **unevenly**: far-North states (AM, AP, AC, RO) get about 20 days of buffer and are rarely late despite being remote, while Northeast states get only 9–11 days and have the highest late rates. This matters because it points to a concrete, low-cost fix, **recalibrating the estimate model per region**, which would reduce bad reviews where buffers are too short and make delivery dates more attractive (more conversions) where they are over-padded.
+
+---
+
 # Project Brief: The "Last Mile" Logistics Auditor
 
 **Client:** Veridi Logistics (Global E-Commerce Aggregator)
