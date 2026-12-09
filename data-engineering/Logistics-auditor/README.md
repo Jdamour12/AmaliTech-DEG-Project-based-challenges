@@ -10,6 +10,7 @@ Veridi's delivery problem is **regional, not nationwide**: only 6.8% of delivere
 - **Notebook files in this repo:** [`Logistics_Auditor.ipynb`](Logistics_Auditor.ipynb) · [HTML export](Logistics_Auditor.html)
 - **Dashboard (Data Studio / Looker Studio):** [Open the dashboard](https://datastudio.google.com/u/0/reporting/68213e64-6dc8-4d83-8567-34f2463ed31e/page/DjDFG)
 - **Presentation:** [Slides (PDF)](Logistics_Auditor_Presentation.pdf) · [Editable PowerPoint](Logistics_Auditor_Presentation.pptx)
+- **Video walkthrough (2 min):** [Watch on YouTube](https://youtu.be/USFl2P2l7E8)
 
 ## C. Technical Explanation
 
