@@ -1,5 +1,7 @@
 # DEG Project Challenges
 
+> **📌 My submission (Data Engineering): [The "Last Mile" Logistics Auditor](data-engineering/Logistics-auditor/)**
+
 This repository contains the DEG training project challenges across multiple tracks:
 
 - Backend
